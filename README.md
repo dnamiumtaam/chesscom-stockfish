@@ -1,5 +1,7 @@
 # Chess.com · Stockfish 19
 
+Repo: https://github.com/dnamiumtaam/chesscom-stockfish
+
 Công cụ hiển thị phân tích Stockfish cục bộ ngay trên chess.com: điểm đánh giá, các biến hay nhất (SAN) và mũi tên nước đi trên bàn cờ.
 
 > **Trạng thái:** đang phát triển (bản nháp). Xem mục *Tình trạng hiện tại* bên dưới trước khi dùng.
