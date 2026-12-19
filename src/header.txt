@@ -1,0 +1,15 @@
+// ==UserScript==
+// @name         Chess.com · Stockfish 19
+// @namespace    chesscom.stockfish.local
+// @version      2.0.0
+// @description  Phân tích Stockfish cục bộ trên chess.com: điểm đánh giá, các biến hay nhất và mũi tên nước đi.
+// @author       local
+// @match        https://www.chess.com/*
+// @match        https://chess.com/*
+// @grant        GM_xmlhttpRequest
+// @grant        GM_getValue
+// @grant        GM_setValue
+// @connect      unpkg.com
+// @connect      cdn.jsdelivr.net
+// @run-at       document-idle
+// ==/UserScript==

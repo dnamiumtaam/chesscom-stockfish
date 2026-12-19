@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "Chess.com · Stockfish 19",
+  "version": "2.0.0",
+  "description": "Phân tích cục bộ bằng Stockfish trên chess.com: điểm đánh giá, các biến hay nhất và mũi tên nước đi.",
+  "icons": {
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "*://*.chess.com/*",
+    "*://chess.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.chess.com/*",
+        "*://chess.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "engine/stockfish-19-lite-single.js",
+        "engine/stockfish-19-lite-single.wasm"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ],
+  "background": {
+    "service_worker": "background.js"
+  }
+}
