@@ -63,3 +63,44 @@ Mã nguồn engine: Stockfish 19 lite single (`stockfish@19.0.0`) — giấy ph�
 ## Giấy phép
 
 Dự án phân phối kèm Stockfish (GPLv3), do đó toàn bộ mã nguồn được phát hành theo **GNU GPL v3** (`LICENSE`).
+
+---
+
+## Ghi chú tiếp tục (phiên sau)
+
+**Đã dừng phát triển tạm thời — cập nhật:** 2026-12-20 (giờ Hàn Quốc).
+
+### Đã làm được
+
+- Userscript v2 (`chesscom-stockfish.user.js`) + extension MV3 v2 (`extension/`), build bằng `node build.js`.
+- Đọc bàn cờ từ DOM chess.com (`.piece.square-xy`, đồng hồ `.clock-*.running`, highlight nước đi, move list), suy luận castling/en-passant, đổi UCI → SAN bằng chess.js 0.10.3.
+- Panel Shadow DOM tiếng Việt, eval bar, 1–3 biến, mũi tên SVG overlay lật bàn đúng, phím `Alt+S` / `Alt+A`.
+- E2E trên trang giả lập (Playwright) với CSP mở: engine Stockfish 19 lite chạy trong Blob Worker, phân tích ban đầu ra `d14 +0.24`, mũi tên e2→e4; sau khi đi e2e4 thì cập nhật lượt Đen, biến `e5 Nf3 Nc6...`, mũi tên e7→e5. Panel nằm gọn trong viewport mobile 412×860 và desktop 1280×900.
+
+### Đang tắc ở đâu
+
+1. **Userscript trên Kiwi điện thoại:** bản v1 báo *“Không tải được Stockfish. Kiểm tra mạng rồi tải lại trang.”* Nghi ngờ CSP của chess.com (`connect-src`) chặn `fetch`/`GM_xmlhttpRequest` hoặc Kiwi chặn Web Worker từ Blob. Cần chạy bản v2 trên máy thật để lấy lỗi cụ thể (thêm `console.error` hoặc hiển thị nguyên nhân trong `.status`).
+2. **Extension v2 dưới CSP chặt:** mô phỏng CSP `connect-src 'self'` thì content script không `fetch('chrome-extension://…')` được. Đã thêm `extension/background.js` (service worker) trả engine qua `chrome.runtime.sendMessage` (JS text + wasm base64). Lần test CSP chặt gần nhất: panel lên, trạng thái kẹt ở `Engine không phản hồi (timeout)` — tức là worker tạo từ Blob URL dùng hash `#<wasmBlobUrl>,worker` không khởi động xong dưới CSP đó. Cần kiểm tra:
+   - background có nhận/gửi message thành công không (byte length, `lastError`);
+   - content script có tạo được `new Worker(blobUrl)` dưới CSP `worker-src 'self' blob:` không (thử bỏ CSP / đổi sang `worker-src *`);
+   - engine có fetch được blob URL wasm trong worker không (CSP `connect-src` ảnh hưởng cả worker?) → nếu không, chuyển sang nhúng wasm base64 vào engine JS hoặc dựng worker trong iframe cùng origin chrome-extension (trang `chrome-extension://…/engine-host.html` chạy Worker, content script postMessage qua iframe).
+   - Tham khảo cách làm đã chạy trên máy người dùng: extension **Phoenix Chess Orion** (`manifest` MV3, `background.js` trả code engine qua message, `engine/stockfish-bridge.js` dựng Blob Worker từ text engine single-file có wasm nhúng sẵn; file zip gốc ở `/tmp/ref/Phoenix_Chess_Orion.zip` nếu còn, không commit vào repo).
+3. **Mục tiêu nghiệm thu tiếp theo:** cài `extension/` trên Kiwi mở chess.com thật dưới CSP thật → bảng hiện, engine sẵn sàng, có eval + mũi tên + biến SAN; sau đó mới cân nhắc bản userscript.
+
+### Lệnh nhớ lại
+
+```bash
+cd /root/workspace/chesscom-stockfish
+node build.js
+# test E2E (Playwright đã cài ở /tmp/pw, nếu mất thì: cd /tmp/pw && npm i playwright && npx playwright install chromium)
+NODE_PATH=/tmp/pw/node_modules node tests/e2e-extension.js
+```
+
+`tests/e2e-extension.js` hiện đang đặt CSP chặt trong route.fulfill; muốn thử CSP mở thì bỏ header `Content-Security-Policy` trong `route.fulfill`.
+
+### File chính
+
+- `src/app.js` — logic chính (search `IS_EXTENSION`, `Engine.prototype.boot`, `placementFromDom`, `detectTurn`, `positionPanel`).
+- `src/header.txt` — metadata userscript.
+- `extension/manifest.json`, `extension/background.js`, `extension/engine/*` — đóng gói extension.
+- `src/vendor/` — Stockfish 19 lite single + chess.js 0.10.3.
